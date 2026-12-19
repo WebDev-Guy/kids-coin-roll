@@ -27,18 +27,15 @@
 
 .game {
   display: grid;
-  grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
-  grid-template-rows: auto 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 18px;
   padding: 0 max(16px, 3vw) 36px;
   max-width: 1240px;
   margin: auto;
 }
-.side {
-  grid-row: 1 / 3;
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
+// One narrow column per step, so everything a step needs is within one glance.
+body[data-phase='play'] .game {
+  max-width: 1000px;
 }
 .panel {
   @include chunky($radius-card, 6px);
@@ -124,15 +121,12 @@
   }
 }
 
-// While counting, the die, coin bank and chart step aside.
+// While counting, the turn's screens step aside.
 body[data-phase='count'] {
+  .turn,
   .die-panel,
-  .tray-panel,
-  .chart-panel {
+  .coin-panel {
     display: none;
-  }
-  .game {
-    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -140,14 +134,15 @@ body[data-phase='count'] {
   .game {
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 12px;
   }
-  .side {
-    display: contents;
+  // Tall enough that every step can scroll to the same place, with Piggy at the top of the screen.
+  body[data-phase='play'] .game {
+    min-height: 100vh;
+    min-height: 100dvh;
   }
-  // Piggy's instructions stay pinned at the top while the long column scrolls.
+  // Piggy's instructions stay pinned at the top if a step is taller than the screen.
   .game > .talk {
-    order: 1;
     position: sticky;
     top: 0;
     z-index: 5;
@@ -155,23 +150,8 @@ body[data-phase='count'] {
     padding: 8px max(16px, 3vw);
     background: var(--bg);
   }
-  .die-panel {
-    order: 2;
-    flex-direction: row;
-    justify-content: center;
-    flex-wrap: wrap;
-  }
-  .chart-panel {
-    order: 3;
-  }
   // Scrolled-to panels stop below the pinned speech bubble.
   .panel {
     scroll-margin-top: 140px;
-  }
-  .tray-panel {
-    order: 4;
-  }
-  .stage {
-    order: 5;
   }
 }

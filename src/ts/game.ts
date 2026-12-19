@@ -35,13 +35,27 @@ import {
 } from './rules.js';
 import { getPref, setPref } from './store.js';
 import { closeTutorial, openTutorial, tutorialOpen } from './tutorial.js';
-import { boardHTML, countHTML, resultsHTML, resultsHeadline, rolledHTML, setupHTML, trayHTML } from './view.js';
+import {
+  boardHTML,
+  countHTML,
+  playersHTML,
+  resultsHTML,
+  resultsHeadline,
+  rolledHTML,
+  setupHTML,
+  stepsHTML,
+  stripHTML,
+  trayHTML,
+  turnStep,
+} from './view.js';
 
 /** Accessible name of the setup dialog; also how `dismissModal` recognises it. */
 const SETUP_LABEL = "Who's playing?";
 const ROW_TOTALS_HINT = 'Look at the red numbers. Each row shows how far you have counted. The last one is your total!';
 /** A second tap on the check button within this time (ms) keeps the last wrong answer's help on screen. */
 const DOUBLE_TAP_MS = 2000;
+/** How long the landed die stays up (ms) before the next screen, so the child sees what they rolled. */
+const LANDED_MS = 1000;
 const PRAISE = ['Nice!', 'Great job!', 'Super!', 'Way to go!', 'Awesome!', 'You got it!'];
 const GREETINGS: Record<Mode, string> = {
   solo: "Let's collect coins! Tap the red Roll button.",
@@ -128,6 +142,17 @@ function bringIntoView(el: Element | null, block: ScrollLogicalPosition = 'cente
   el.scrollIntoView({ block, behavior: reducedMotion() ? 'auto' : 'smooth' });
 }
 
+/**
+ * Phones: each step starts from the same scroll position, with Piggy at the top and the step right below.
+ * Larger screens never scroll, so there this does nothing.
+ */
+function alignStep() {
+  const talk = byId('talk');
+  if (getComputedStyle(talk).position !== 'sticky') return;
+  const top = byId('game').getBoundingClientRect().top + window.scrollY;
+  window.scrollTo({ top, behavior: reducedMotion() ? 'auto' : 'smooth' });
+}
+
 /** Moves keyboard focus (never behind an open dialog) and brings the target on screen. */
 function focusOn(el: HTMLElement | null | undefined, scroll = true) {
   if (!el) return;
@@ -157,6 +182,11 @@ function setCube(n: DieValue | null, animate: boolean) {
 function renderBoard() {
   const types = typesInPlay();
   const placing = game.phase === 'place' && human() && !game.turnDone;
+  const step = turnStep(game);
+  document.body.dataset.step = step;
+  byId('steps').innerHTML = stepsHTML(step);
+  byId('players').innerHTML = playersHTML(game);
+  byId('strip').innerHTML = stripHTML(game);
   byId('stage').innerHTML = boardHTML(game, placing);
 
   const tray = byId('tray');
@@ -184,8 +214,10 @@ export function render() {
   document.body.dataset.phase = counting ? 'count' : 'play';
   byId('sound').innerHTML = `${soundOn() ? SPEAKER_ON : SPEAKER_OFF}Sound ${soundOn() ? 'on' : 'off'}`;
   byId('sound').setAttribute('aria-pressed', String(soundOn()));
-  if (counting) byId('stage').innerHTML = countHTML(game);
-  else renderBoard();
+  if (counting) {
+    byId('players').innerHTML = ''; // the counting screen has its own
+    byId('stage').innerHTML = countHTML(game);
+  } else renderBoard();
   // Re-rendering replaces buttons; put keyboard focus back on the same control if it still works.
   if (keep && !modalOpen()) {
     const again = document.querySelector<HTMLButtonElement>(keep);
@@ -214,15 +246,21 @@ function doRoll(after: (n: DieValue) => void) {
   const n = rollDie();
   game.roll = n;
   game.spins += 2;
+  byId('landed').textContent = '';
   render();
-  bringIntoView(byId('scene'));
+  alignStep();
   setCube(n, true);
   sfx.rattle();
   replay(byId('scene'), 'is-hopping');
   later(
     () => {
-      busy = false;
-      after(n);
+      byId('landed').textContent = `${n}!`;
+      pop(byId('landed'));
+      later(() => {
+        busy = false;
+        byId('landed').textContent = '';
+        after(n);
+      }, wait(LANDED_MS));
     },
     reducedMotion() ? 150 : 1250,
   );
@@ -236,17 +274,8 @@ export function roll() {
     game.wrong = 0;
     game.hint = 0;
     render();
-    say(`You rolled a ${n}! Find ${n} on the coin chart, then tap that coin.`);
-    // On phones, line up the chart with the coin bank under it.
-    const chart = document.querySelector('.chart-panel');
-    const tray = byId('tray').getBoundingClientRect();
-    if (
-      tray.top < 0 ||
-      tray.bottom > window.innerHeight ||
-      (chart && chart.getBoundingClientRect().top < byId('talk').getBoundingClientRect().bottom)
-    ) {
-      bringIntoView(chart, 'start');
-    }
+    say(`You rolled a ${n}! Find ${n} on the coin chart, then tap that coin in the coin bank.`);
+    alignStep();
     focusOn(maybeId(`tc-${typesInPlay()[0]}`), false);
   });
 }
@@ -260,9 +289,10 @@ export function pick(t: CoinType) {
     game.picked = t;
     sfx.good();
     render();
-    pop(maybeId(`tc-${t}`));
+    pop(maybeId('held'));
+    alignStep();
     say(`Yes! ${game.roll} means ${article(t)}. Now tap an empty circle to put it in.`);
-    focusOn(byId('stage').querySelector<HTMLElement>('.spot:not(:disabled)'));
+    focusOn(byId('stage').querySelector<HTMLElement>('.spot:not(:disabled)'), false);
     return;
   }
   game.wrong++;
@@ -282,7 +312,8 @@ function landCoin(i: number, t: CoinType, pause: number) {
   const player = activePlayer(game);
   const g = generation;
   busy = true;
-  fly(maybeId(`tc-${t}`), maybeId(`sp${i}`), t, () => {
+  const held = maybeId('held');
+  fly(held?.querySelector('.coin') ?? null, maybeId(`sp${i}`), t, () => {
     if (g !== generation) return; // a new game started while the coin was in the air
     player.coins[i] = t;
     game.picked = null;
@@ -292,6 +323,7 @@ function landCoin(i: number, t: CoinType, pause: number) {
     pop(maybeId(`sp${i}`));
     later(nextPlayer, wait(pause));
   });
+  held?.classList.add('is-empty'); // the coin has left the hand
 }
 
 /** The human player puts the picked coin in circle `i`. */
@@ -299,7 +331,7 @@ export function place(i: number) {
   const player = activePlayer(game);
   if (game.phase !== 'place' || !human() || busy || game.turnDone || player.coins[i] || !game.picked || modalOpen())
     return;
-  landCoin(i, game.picked, 450);
+  landCoin(i, game.picked, 800);
 }
 
 /** What Piggy says when a human's turn to roll comes round. */
@@ -350,11 +382,15 @@ function pigTurn() {
         render();
         say(`I rolled a ${n}. ${n} means ${article(t)}!`);
         later(() => {
-          const empty = emptySpots(activePlayer(game));
-          const i = empty[Math.floor(Math.random() * empty.length)]!;
-          bringIntoView(maybeId(`sp${i}`));
-          landCoin(i, t, 900);
-        }, wait(1700));
+          // Piggy's coin moves to the board screen first, and from there into a circle.
+          game.picked = t;
+          render();
+          pop(maybeId('held'));
+          later(() => {
+            const empty = emptySpots(activePlayer(game));
+            landCoin(empty[Math.floor(Math.random() * empty.length)]!, t, 900);
+          }, wait(800));
+        }, wait(1900));
       }),
     wait(1300),
   );
@@ -613,7 +649,7 @@ export function hint() {
           ? `You rolled ${game.roll}. On the chart, find the die with ${game.roll} dots. It glows now. Which coin goes with it?`
           : `${game.roll} means ${article(t)}. Tap the glowing ${COINS[t].name.toLowerCase()} in the coin bank!`,
       );
-      bringIntoView(byId(game.hint === 1 ? 'chart' : 'tray'));
+      bringIntoView(byId('coin-panel'));
       return;
     }
     case 'place':
@@ -719,7 +755,10 @@ export function boot(saved: GameState | null) {
     generation++;
     busy = false;
     // Animations in flight when the page reloaded restart from a safe point.
-    if (game.phase === 'rolling' || (game.phase === 'pig' && !game.turnDone)) game.phase = 'roll';
+    if (game.phase === 'rolling' || (game.phase === 'pig' && !game.turnDone)) {
+      game.phase = 'roll';
+      game.picked = null;
+    }
     setCube(game.roll, false);
     render();
     say(game.msg, true);

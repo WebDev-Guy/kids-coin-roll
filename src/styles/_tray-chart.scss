@@ -1,19 +1,12 @@
 @use 'tokens' as *;
 
-// Coin bank: two columns in the narrow side panel when there are four coins, one row on phones.
+// Coin bank: one row, right under the chart.
 .tray {
   display: grid;
   gap: 8px;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  &--four {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+  grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr));
   @include stacked {
-    &,
-    &--four {
-      grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr));
-      gap: 6px;
-    }
+    gap: 6px;
   }
 }
 .tray__coin {
@@ -31,6 +24,7 @@
   }
   .tray__img {
     width: var(--tray-coin, 64px);
+    max-width: 100%;
     display: grid;
     place-items: center;
   }
@@ -55,6 +49,8 @@
   }
   @include phone {
     min-height: 96px;
+    padding-inline: 1px;
+    font-size: 15px;
   }
 }
 
@@ -83,10 +79,9 @@
     animation: pop 0.4s;
   }
 }
-// A 3 x 2 grid of small tiles, for phones and for screens the game has to fit.
-// Include it on the .chart element itself.
-@mixin compact-chart {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+// Small tiles with the die above its coin: 3 x 2 on phones, all six in a row when there is room.
+@mixin compact-chart($columns) {
+  grid-template-columns: repeat($columns, minmax(0, 1fr));
   .chart__row {
     flex-direction: column;
     gap: 2px;
@@ -101,21 +96,10 @@
     height: var(--chart-die, 34px);
   }
 }
-@include stacked {
-  .chart-panel .chart {
-    @include compact-chart;
-  }
-}
-@include fit {
-  .chart-panel .chart {
-    @include compact-chart;
-  }
-}
-// The lesson's chart, on screens too short for six rows.
-@media (max-height: 820px) {
-  .tut__chart.chart {
-    width: min(100%, 360px);
-    @include compact-chart;
+.chart {
+  @include compact-chart(6);
+  @include stacked {
+    @include compact-chart(3);
   }
 }
 

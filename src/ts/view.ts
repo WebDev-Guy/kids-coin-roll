@@ -2,7 +2,7 @@
  * Markup for the main game: each function turns game state into an HTML string and changes nothing.
  * Player names can come from a restored snapshot, so they are always escaped.
  */
-import { CROWN, PIG, coinSvg } from './art.js';
+import { CROWN, PIG, coinSvg, dieFace } from './art.js';
 import { escapeHtml } from './dom.js';
 import {
   BOARD_SIZE,
@@ -22,6 +22,7 @@ import {
   tallySum,
   type CoinGroup,
   type CoinType,
+  type DieValue,
   type GameState,
   type Player,
 } from './rules.js';
@@ -34,10 +35,55 @@ const classes = (...names: (string | false)[]) => names.filter(Boolean).join(' '
 
 const disabledIf = (condition: boolean) => (condition ? 'disabled' : '');
 
+/* ---------------- steps of a turn ---------------- */
+
+/** The three screens of a turn, in order. */
+export type TurnStep = 'roll' | 'coin' | 'place';
+const TURN_STEPS: readonly { step: TurnStep; label: string }[] = [
+  { step: 'roll', label: 'Roll' },
+  { step: 'coin', label: 'Find the coin' },
+  { step: 'place', label: 'Put it in' },
+];
+
+/** The screen a game shows. Piggy's turn goes through the same three as a child's. */
+export function turnStep(game: GameState): TurnStep {
+  switch (game.phase) {
+    case 'pick':
+      return 'coin';
+    case 'place':
+      return 'place';
+    case 'pig':
+      // Piggy holds its coin only once it has found it, and lets go when the coin lands.
+      return game.picked || game.turnDone ? 'place' : 'coin';
+    default:
+      return 'roll';
+  }
+}
+
+/** "1 Roll, 2 Find the coin, 3 Put it in", with the current step marked. Shared with the lesson. */
+export function stepsHTML(current: TurnStep): string {
+  const at = TURN_STEPS.findIndex(({ step }) => step === current);
+  const items = TURN_STEPS.map(
+    ({ label }, i) =>
+      `<li class="${classes(i === at && 'is-on', i < at && 'is-done')}" ${i === at ? 'aria-current="step"' : ''}><b>${i < at ? '✓' : i + 1}</b><span>${label}</span></li>`,
+  );
+  return `<ol class="steps" aria-label="Steps of a turn">${items.join('')}</ol>`;
+}
+
+/** The rolled die and its number, carried onto the screen where the child looks it up. */
+export const rolledDieHTML = (who: string, roll: DieValue) =>
+  `${dieFace(roll)}<span>${who} rolled <b>${roll}</b></span>`;
+
+/** The coin in the child's hand, on the screen where they put it down. */
+export const heldHTML = (id: string, coin: CoinType | null, owner: string) => `
+  <div class="${classes('held', !coin && 'is-empty')}" id="${id}">
+    ${coin ? `${coinSvg(coin, 100, '%')}<span>${owner} ${COINS[coin].name.toLowerCase()}</span>` : ''}
+  </div>`;
+
 /* ---------------- board ---------------- */
 
 /** One chip per player with their progress. Empty for a solo game. */
-function playersHTML(game: GameState): string {
+export function playersHTML(game: GameState): string {
   if (game.players.length < 2) return '';
   const current = activePlayer(game);
   const chips = game.players.map((player, i) => {
@@ -48,7 +94,21 @@ function playersHTML(game: GameState): string {
         <b>${escapeHtml(player.name)}</b><span>${progress}</span>
       </div>`;
   });
-  return `<div class="players">${chips.join('')}</div>`;
+  return chips.join('');
+}
+
+const rollsLeftHTML = (left: number) => `<b>${left}</b> ${left === 1 ? 'roll' : 'rolls'} left`;
+
+/** A small look-don't-touch copy of the board, so the roll screen still shows what has been collected. */
+export function stripHTML(game: GameState): string {
+  const player = activePlayer(game);
+  const slots = player.coins.map((coin) => `<i>${coin ? coinSvg(coin, 100, '%') : ''}</i>`);
+  const count = filled(player);
+  return `
+    <div class="strip__head">
+      <span>${escapeHtml(possessive(player.name))} coins</span><span>${rollsLeftHTML(BOARD_SIZE - count)}</span>
+    </div>
+    <div class="strip__slots" role="img" aria-label="${count} of ${BOARD_SIZE} circles filled">${slots.join('')}</div>`;
 }
 
 const stageHeadHTML = (title: string, status: string) =>
@@ -57,7 +117,6 @@ const stageHeadHTML = (title: string, status: string) =>
 /** A player's 12 circles. `placing` makes the empty ones tappable. */
 export function boardHTML(game: GameState, placing: boolean): string {
   const player = activePlayer(game);
-  const left = BOARD_SIZE - filled(player);
   const spots = player.coins.map(
     (coin, i) => `
       <button class="${classes('spot', coin !== null && 'is-full')}" id="sp${i}" data-act="place" data-i="${i}"
@@ -66,8 +125,8 @@ export function boardHTML(game: GameState, placing: boolean): string {
       </button>`,
   );
   return `
-    ${playersHTML(game)}
-    ${stageHeadHTML(`${escapeHtml(possessive(player.name))} board`, `<b>${left}</b> ${left === 1 ? 'roll' : 'rolls'} left`)}
+    ${stageHeadHTML(`${escapeHtml(possessive(player.name))} board`, rollsLeftHTML(BOARD_SIZE - filled(player)))}
+    ${heldHTML('held', game.picked, player.pig ? "Piggy's" : 'Your')}
     <div class="${classes('board', placing && 'is-placing')}">${spots.join('')}</div>`;
 }
 
@@ -93,10 +152,10 @@ export function trayHTML(game: GameState): string {
     .join('');
 }
 
-/** "You rolled 4", shown under the die once it has landed. */
+/** "You rolled 4", shown above the chart once the die has landed. */
 export function rolledHTML(game: GameState): string {
   if (!game.roll || game.phase === 'rolling' || game.phase === 'roll') return '';
-  return `${activePlayer(game).pig ? 'Piggy' : 'You'} rolled <b>${game.roll}</b>`;
+  return rolledDieHTML(activePlayer(game).pig ? 'Piggy' : 'You', game.roll);
 }
 
 /* ---------------- counting ---------------- */
@@ -178,7 +237,7 @@ export function countHTML(game: GameState): string {
   );
   const owner = player.name === 'You' ? 'your' : escapeHtml(possessive(player.name));
   return `
-    ${playersHTML(game)}
+    <div class="players">${playersHTML(game)}</div>
     ${stageHeadHTML(`Count ${owner} money`, countStatus(game, player))}
     <div class="count">
       <div class="count__groups">${rows.join('')}</div>

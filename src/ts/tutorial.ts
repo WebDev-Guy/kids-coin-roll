@@ -19,6 +19,7 @@ import {
   type CoinType,
   type DieValue,
 } from './rules.js';
+import { heldHTML, rolledDieHTML, stepsHTML } from './view.js';
 
 const FACTS: Record<CoinType, string> = {
   p: 'This is a penny. It is brown. A penny is worth 1 cent.',
@@ -115,6 +116,7 @@ function rollBody(t: TutState): string {
   const result =
     t.roll && !t.rolling ? `You rolled a ${t.roll}! Count the dots: ${countUpTo(t.roll)}.` : 'Tap the die to roll it.';
   return `
+    ${stepsHTML('roll')}
     <button class="tut__die ${t.dieAnim}" id="tdie" data-act="tut-roll" aria-label="Roll the die">${dieFace(t.roll ?? 1)}</button>
     <p class="tut__big" aria-live="polite">${result}</p>`;
 }
@@ -128,6 +130,8 @@ function chartBody(t: TutState): string {
       </button>`,
   );
   return `
+    ${stepsHTML('coin')}
+    ${t.roll ? `<div class="rolled">${rolledDieHTML('You', t.roll)}</div>` : ''}
     <div class="chart tut__chart" role="list">${chartHTML(dieMap(t.quarters), t.roll)}</div>
     <div class="tut__coins">${coins.join('')}</div>`;
 }
@@ -144,8 +148,9 @@ function placeBody(t: TutState): string {
       </button>`;
   });
   return `
-    <div class="board tut__board is-placing">${spots.join('')}</div>
-    <p class="tut__big">${t.placed !== null ? 'Perfect! Every roll gives you one more coin.' : ''}</p>`;
+    ${stepsHTML('place')}
+    ${t.placed === null ? heldHTML('theld', coin, 'Your') : '<p class="tut__big">Perfect! Every roll gives you one more coin.</p>'}
+    <div class="board tut__board ${t.placed === null ? 'is-placing' : ''}">${spots.join('')}</div>`;
 }
 
 function countBody(t: TutState): string {
@@ -194,7 +199,7 @@ const STEPS: readonly Step[] = [
     ok: (t) => t.roll !== null && !t.rolling,
   },
   {
-    say: (t) => `Now find ${t.roll} on the coin chart. Which coin goes with it? Tap that coin!`,
+    say: (t) => `Now find ${t.roll} on the coin chart. Which coin goes with it? Tap that coin under the chart!`,
     body: chartBody,
     ok: (t) => t.pick !== null && t.pick === rolledCoin(t),
   },
@@ -237,6 +242,8 @@ const currentLine = (t: TutState) => t.msg || currentStep(t).say(t);
 
 function lessonHTML(t: TutState, talking: boolean): string {
   const step = currentStep(t);
+  // Once the child has done the step, Next is the thing to look at.
+  const ready = step.ok(t);
   const dots = STEPS.map((_, i) => `<i class="${i <= t.step ? 'is-on' : ''}"></i>`);
   return `
     <button class="dialog__close" data-act="close" aria-label="Close">×</button>
@@ -251,7 +258,7 @@ function lessonHTML(t: TutState, talking: boolean): string {
     <div class="tut__body">${step.body(t)}</div>
     <div class="tut__nav">
       <button class="btn" data-act="tut-back" id="tut-back" ${t.step === 0 ? 'disabled' : ''}>Back</button>
-      <button class="btn btn--go" data-act="tut-next" id="tut-next" ${step.ok(t) ? '' : 'disabled'}>${isLastStep(t) ? "Let's play!" : 'Next'}</button>
+      <button class="btn btn--go ${ready ? 'is-ready' : ''}" data-act="tut-next" id="tut-next" ${ready ? '' : 'disabled'}>${isLastStep(t) ? "Let's play!" : 'Next'}</button>
     </div>`;
 }
 

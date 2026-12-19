@@ -38,11 +38,6 @@ $font: 'Fredoka Variable', Fredoka, 'Comic Sans MS', 'Trebuchet MS', system-ui, 
     @content;
   }
 }
-@mixin fit-portrait {
-  @media (min-width: $fit-min-w) and (min-height: $fit-min-h) and (orientation: portrait) {
-    @content;
-  }
-}
 @mixin phone {
   @media (max-width: $bp-phone) {
     @content;

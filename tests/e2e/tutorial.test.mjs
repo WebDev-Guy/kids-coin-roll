@@ -45,12 +45,13 @@ async function lessonRoll(page, face) {
 
 /** The lesson window fits inside the screen, so Next never needs scrolling to reach. */
 async function assertFits(page) {
-  const { top, bottom, h, step } = await page.evaluate(() => {
+  const { top, bottom, h, step, hidden } = await page.evaluate(() => {
     const r = document.getElementById('dialog').getBoundingClientRect();
     return {
       top: r.top,
       bottom: r.bottom,
       h: innerHeight,
+      hidden: document.getElementById('dialog').scrollHeight - document.getElementById('dialog').clientHeight,
       step: document.querySelector('.tut__dots')?.getAttribute('aria-label'),
     };
   });
@@ -58,6 +59,7 @@ async function assertFits(page) {
     top >= 0 && bottom <= h,
     `${step}: the lesson fits the screen (${Math.round(top)}-${Math.round(bottom)} of ${h}px)`,
   );
+  assert.ok(hidden <= 1, `${step}: nothing is cut off (${hidden}px)`);
 }
 async function fitsThenNext(page) {
   await assertFits(page);
@@ -135,7 +137,10 @@ async function walk(page, quarters) {
 
   // Step 5: find the coin on the chart
   const want = quarters ? 'q' : 'd';
-  assert.equal(await line(page), `Now find ${face} on the coin chart. Which coin goes with it? Tap that coin!`);
+  assert.equal(
+    await line(page),
+    `Now find ${face} on the coin chart. Which coin goes with it? Tap that coin under the chart!`,
+  );
   assert.deepEqual(
     await page.locator('.tut__chart .chart__row.is-lit').evaluateAll((e) => e.map((x) => x.getAttribute('aria-label'))),
     [`${face}: ${quarters ? 'Quarter' : 'Dime'}`],
@@ -156,6 +161,11 @@ async function walk(page, quarters) {
   // Step 6: place
   assert.equal(await line(page), 'Put your coin in any empty circle. Tap a circle!');
   assert.equal(await page.locator('.tut__board .spot').count(), 4);
+  for (const spot of await page.locator('.tut__board .spot').all()) {
+    const { width, height } = await spot.boundingBox();
+    assert.ok(width >= 44 && height >= 44, `circles are big enough to see and tap (${width}x${height})`);
+  }
+  assert.equal(await page.locator(`#theld svg.coin--${want}`).isVisible(), true, 'the coin to place is shown');
   assert.equal(await next(page).isDisabled(), true);
   await page.click('#tsp2');
   assert.equal(await line(page), 'Clink! Your coin is in the circle. Nice!');

@@ -42,7 +42,7 @@ test('rolling shows the number and asks for the matching coin', async () => {
     await waitPhase(page, 'pick');
     assert.equal(await page.locator('#rolled b').textContent(), '4');
     assert.equal(await page.locator('#rolled').textContent(), 'You rolled 4');
-    assert.equal(await msg(page), 'You rolled a 4! Find 4 on the coin chart, then tap that coin.');
+    assert.equal(await msg(page), 'You rolled a 4! Find 4 on the coin chart, then tap that coin in the coin bank.');
     assert.equal(await page.locator('#roll').isDisabled(), true, 'cannot roll again before placing');
     for (const t of ['p', 'n', 'd', 'q']) assert.equal(await page.locator(`#tc-${t}`).isEnabled(), true);
     assert.equal(await page.locator('.chart__row.is-lit').count(), 0, 'chart not lit before a mistake or hint');
@@ -51,6 +51,36 @@ test('rolling shows the number and asks for the matching coin', async () => {
     assert.equal(await page.locator('.spot:not([disabled])').count(), 0);
     // The cube is turned to show face 4.
     assert.match(await page.locator('#cube').getAttribute('style'), /rotateX\(810deg\) rotateY\(720deg\)/);
+    assertNoErrors(page);
+  } finally {
+    await page.close();
+  }
+});
+
+test('a turn shows one screen at a time: roll, find the coin, put it in', async () => {
+  const SCREENS = { roll: '.die-panel', coin: '.coin-panel', place: '#stage' };
+  const page = await openGame(app);
+  const assertStep = async (step, label) => {
+    for (const [name, sel] of Object.entries(SCREENS))
+      assert.equal(await page.locator(sel).isVisible(), name === step, `${sel} on the ${step} screen`);
+    assert.equal(await page.locator('#steps [aria-current=step] span').textContent(), label);
+  };
+  try {
+    await chooseGame(page, 'solo');
+    await assertStep('roll', 'Roll');
+    assert.equal(await page.locator('#strip svg.coin').count(), 0);
+    await rollTo(page, 4);
+    await assertStep('coin', 'Find the coin');
+    assert.equal(await page.locator('#rolled .dface i').count(), 4, 'the rolled die comes along');
+    await page.click('#tc-p');
+    await assertStep('coin', 'Find the coin'); // a wrong coin stays here
+    await page.click('#tc-q');
+    await assertStep('place', 'Put it in');
+    assert.equal(await page.locator('#held svg.coin--q').isVisible(), true, 'the picked coin comes along');
+    await page.click('#sp3');
+    await waitPhase(page, 'roll');
+    await assertStep('roll', 'Roll');
+    assert.equal(await page.locator('#strip svg.coin--q').count(), 1, 'the roll screen shows what was collected');
     assertNoErrors(page);
   } finally {
     await page.close();

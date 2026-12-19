@@ -24,13 +24,17 @@ const SIZES = [
   [1920, 969],
 ];
 
-const playing = (quarters) =>
+/** The three screens of a turn, with what has to be on each. */
+const SCREENS = [
+  [{ phase: 'roll' }, ['#scene', '#roll', '#strip']],
+  [{ phase: 'pick', roll: 4, hint: 1 }, ['#rolled', '.chart__row', '.tray__coin']],
+  [{ phase: 'place', roll: 1, picked: 'p' }, ['#held', '.spot']],
+];
+const playing = (quarters, screen = SCREENS[1][0]) =>
   makeState({
     mode: 'two',
     quarters,
-    phase: 'pick',
-    roll: 4,
-    hint: 1,
+    ...screen,
     players: [player('Player 1', false, quarters ? 'qdnpp' : 'ddnpp'), player('Player 2', false, 'nnpd')],
   });
 const counting = makeState({ mode: 'solo', phase: 'count', hint: 2, players: [player('You', false, 'qqdddnnnnppp')] });
@@ -47,6 +51,7 @@ const fitProblems = (page, selectors) =>
       if (!els.length) out.push(`${sel}: missing`);
       for (const el of els) {
         const r = el.getBoundingClientRect();
+        if (r.width < 20 || r.height < 20) out.push(`${sel}${el.id ? '#' + el.id : ''} is too small to see`);
         if (r.top < 0 || r.left < 0 || r.bottom > innerHeight + 0.5 || r.right > innerWidth + 0.5)
           out.push(`${sel}${el.id ? '#' + el.id : ''} is off screen`);
       }
@@ -64,20 +69,23 @@ const fitProblems = (page, selectors) =>
   }, selectors);
 
 for (const [width, height] of SIZES) {
-  test(`${width}x${height}: the board, die, chart and coin bank all fit on screen`, async () => {
-    for (const quarters of [true, false]) {
-      const page = await openGame(app, { viewport: { width, height }, saved: playing(quarters) });
+  test(`${width}x${height}: every screen of a turn fits`, async () => {
+    const check = async (quarters, screen, controls) => {
+      const page = await openGame(app, { viewport: { width, height }, saved: playing(quarters, screen) });
       try {
         assert.deepEqual(
-          await fitProblems(page, ['.top', '#talk', '#scene', '#roll', '.chart__row', '.tray__coin', '.spot']),
+          await fitProblems(page, ['.top', '#talk', '#steps', ...controls]),
           [],
-          quarters ? 'with quarters' : 'classic coins',
+          `${screen.phase}, ${quarters ? 'with quarters' : 'classic coins'}`,
         );
         assertNoErrors(page);
       } finally {
         await page.close();
       }
-    }
+    };
+    await Promise.all(
+      [true, false].flatMap((quarters) => SCREENS.map(([screen, controls]) => check(quarters, screen, controls))),
+    );
   });
 
   test(`${width}x${height}: counting fits on screen`, async () => {

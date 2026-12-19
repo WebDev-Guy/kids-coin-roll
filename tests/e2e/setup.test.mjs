@@ -146,7 +146,7 @@ test('starting a game closes the dialog and greets per mode', async () => {
       assert.equal(s.phase, 'roll');
       assert.equal(await page.locator('#roll').isEnabled(), true);
       assert.equal(await page.locator('#stage .spot').count(), 12);
-      assert.equal(await page.locator('#stage .chip').count(), mode === 'solo' ? 0 : 2);
+      assert.equal(await page.locator('.chip').count(), mode === 'solo' ? 0 : 2);
       assert.equal(await page.locator('.stage__left').textContent(), '12 rolls left');
       assert.equal(await page.evaluate(() => document.activeElement?.id), 'roll');
     }

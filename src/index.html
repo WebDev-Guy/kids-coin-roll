@@ -19,7 +19,7 @@
     <link rel="stylesheet" href="styles.css" />
     <script type="module" src="js/main.js"></script>
   </head>
-  <body data-phase="play">
+  <body data-phase="play" data-step="roll">
     <!-- Coin metal gradients, shared by every coin drawing on the page. -->
     <svg width="0" height="0" style="position: absolute" aria-hidden="true" focusable="false">
       <defs>
@@ -64,7 +64,7 @@
       </nav>
     </header>
 
-    <main class="game">
+    <main class="game" id="game">
       <div class="talk" id="talk">
         <span id="pig-box"></span>
         <div class="bubble">
@@ -73,23 +73,32 @@
         </div>
       </div>
 
-      <aside class="side">
-        <section class="panel die-panel" aria-label="Die">
-          <button class="scene" id="scene" data-act="roll" aria-label="Roll the die">
-            <div class="cube" id="cube"></div>
-          </button>
-          <div class="rolled" id="rolled" aria-live="polite"></div>
-          <button class="btn btn--go" id="roll" data-act="roll">Roll!</button>
-        </section>
-        <section class="panel tray-panel" aria-labelledby="tray-title">
-          <h2 id="tray-title">Coin bank</h2>
-          <div class="tray" id="tray"></div>
-        </section>
-        <section class="panel chart-panel" aria-labelledby="chart-title">
+      <div class="turn">
+        <div id="steps"></div>
+        <div class="players" id="players"></div>
+      </div>
+
+      <!-- One screen per step of a turn; only the one matching body[data-step] shows. -->
+      <section class="panel die-panel" aria-label="Die">
+        <button class="scene" id="scene" data-act="roll" aria-label="Roll the die">
+          <div class="cube" id="cube"></div>
+        </button>
+        <div class="landed" id="landed" aria-hidden="true"></div>
+        <button class="btn btn--go" id="roll" data-act="roll">Roll!</button>
+        <div class="strip" id="strip"></div>
+      </section>
+
+      <div class="panel coin-panel" id="coin-panel">
+        <div class="rolled" id="rolled"></div>
+        <section class="chart-panel" aria-labelledby="chart-title">
           <h2 id="chart-title">Coin chart</h2>
           <div class="chart" id="chart" role="list"></div>
         </section>
-      </aside>
+        <section class="tray-panel" aria-labelledby="tray-title">
+          <h2 id="tray-title">Coin bank</h2>
+          <div class="tray" id="tray"></div>
+        </section>
+      </div>
 
       <section class="panel stage" id="stage" aria-label="Board"></section>
     </main>

@@ -254,6 +254,16 @@ test('me vs Piggy: Piggy takes its own turns and counts itself', async () => {
   try {
     await chooseGame(page, 'pig');
     const spoken = [];
+    // Piggy's screens go by quickly, so the page notes each one as it appears.
+    await page.evaluate(() => {
+      window.__screens = [];
+      new MutationObserver(() => {
+        const s = window.__game.state();
+        const held = document.querySelector('#held svg') ? ' with coin' : '';
+        const seen = `${document.body.dataset.step}${held}`;
+        if (s.turn === 1 && window.__screens.at(-1) !== seen) window.__screens.push(seen);
+      }).observe(document.getElementById('stage'), { childList: true });
+    });
     for (let r = 0; r < 12; r++) {
       await humanTurn(page, 1); // human gets pennies
       if (r === 11) break;
@@ -281,6 +291,12 @@ test('me vs Piggy: Piggy takes its own turns and counts itself', async () => {
       }
       await waitState(page, (s) => s.turn === 0 && s.phase === 'roll');
       spoken.push(await msg(page));
+      if (r === 0)
+        assert.deepEqual(
+          await page.evaluate(() => window.__screens),
+          ['roll', 'coin', 'place with coin', 'place'],
+          'Piggy goes through the same three screens',
+        );
       const s = await state(page);
       assert.equal(s.players[1].coins.filter(Boolean).length, r + 1, `Piggy has ${r + 1} coins`);
     }

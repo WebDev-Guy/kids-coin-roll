@@ -18,12 +18,14 @@ Written in plain HTML, TypeScript and SCSS, with no framework and no runtime dep
 3. After 12 rolls, count the money: tap each coin (biggest first) to see the running total, then type the total.
 4. The player with the most money wins.
 
+Each turn is three screens, one thing to do on each: **Roll**, **Find the coin**, **Put it in**.
+
 Modes: **Just me** (saves a best score), **Me vs Piggy** (the computer takes its own turns), **Two players** (one screen).
 "How to play" is an 8-step interactive lesson. Hints, read-aloud and escalating help are there for wrong answers.
 
 On tablets and computers (at least 700 x 560) the whole game fits on one screen, upright or sideways, with no scrolling;
-the board's circles grow or shrink to the space available. Phones get a single column that scrolls, with Piggy's
-speech bubble pinned at the top.
+the board's circles grow or shrink to the space available. Phones scroll when a step is taller than the screen, with
+Piggy's speech bubble pinned at the top.
 
 ## Privacy
 
