@@ -4,88 +4,92 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-ffdd00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/webdev_guy)
 
+A free browser game that teaches kids ages 5 to 7 to recognize and count US coins.
+
 **[Play it now](https://webdev-guy.github.io/kids-coin-roll/)**
 
-A money game for kids ages 5–7, based on a printed "roll a die, collect a coin" worksheet.
-Written in plain HTML, TypeScript and SCSS, with no framework and no runtime dependencies.
+## How to play
 
-## How it plays
+Each turn has three steps, shown one at a time:
 
-1. Roll the die and find the number on the coin chart.
-   - **With quarters** (default): 1 penny · 2 nickel · 3 dime · 4 quarter · 5 penny · 6 nickel
-   - **3 coins** (the original worksheet): 1 or 4 penny · 2 or 5 nickel · 3 or 6 dime
-2. Tap the matching coin in the coin bank, then tap any empty circle to put it there.
-3. After 12 rolls, count the money: tap each coin (biggest first) to see the running total, then type the total.
-4. The player with the most money wins.
+1. **Roll** the die.
+2. **Find the coin** that matches your number on the coin chart, and tap it.
+3. **Put it in** any empty circle on your board.
 
-Each turn is three screens, one thing to do on each: **Roll**, **Find the coin**, **Put it in**.
+After 12 rolls each, players count their coins and type the total. The most money wins.
 
-Modes: **Just me** (saves a best score), **Me vs Piggy** (the computer takes its own turns), **Two players** (one screen).
-"How to play" is an 8-step interactive lesson. Hints, read-aloud and escalating help are there for wrong answers.
+| Roll              | 1     | 2      | 3    | 4       | 5      | 6      |
+| ----------------- | ----- | ------ | ---- | ------- | ------ | ------ |
+| **With quarters** | Penny | Nickel | Dime | Quarter | Penny  | Nickel |
+| **3 coins**       | Penny | Nickel | Dime | Penny   | Nickel | Dime   |
 
-On tablets and computers (at least 700 x 560) the whole game fits on one screen, upright or sideways, with no scrolling;
-the board's circles grow or shrink to the space available. Phones scroll when a step is taller than the screen, with
-Piggy's speech bubble pinned at the top.
+**Who can play**
+
+- **Just me:** try to beat your best score.
+- **Me vs Piggy:** play against the computer.
+- **Two players:** take turns on one device.
+
+**Help for kids**
+
+- "How to play" is an interactive 8-step lesson.
+- Piggy reads the instructions aloud. Sound can be turned off.
+- The Hint button and wrong answers give a little more help each time.
+
+The game works on phones, tablets and computers.
 
 ## Privacy
 
-No accounts, ads or analytics, and nothing is loaded from other sites. Preferences and the best score stay in the browser.
+There are no accounts, ads or analytics, and the game loads nothing from other sites. Settings and the best score stay in
+the browser.
 
-## Develop
+## Development
 
-Needs Node 22.13 or newer.
+The game is plain HTML, TypeScript and SCSS, with no framework or runtime dependencies. You need Node 22.13 or newer.
 
 ```sh
 npm ci
-npm run watch      # rebuilds on change and serves http://localhost:5173
-npm run build      # one-off build into dist/
-npm run serve      # serve dist/ (ES modules don't load from file://)
-npm run check      # formatting, lint and types (npm run format fixes formatting)
+npm run watch      # build, rebuild on change, and serve http://localhost:5173
 ```
 
-## Test
+| Command             | What it does                                    |
+| ------------------- | ----------------------------------------------- |
+| `npm run build`     | Build once into `dist/`                         |
+| `npm run serve`     | Serve `dist/` (build first)                     |
+| `npm run check`     | Check formatting, lint and types                |
+| `npm run format`    | Fix formatting                                  |
+| `npm test`          | Build, then run all tests                       |
+| `npm run test:unit` | Run the unit tests (build first)                |
+| `npm run test:e2e`  | Run the browser tests in Chromium (build first) |
 
-```sh
-npm test           # build, then unit tests and browser tests
-npm run test:unit  # pure game rules (node:test)
-npm run test:e2e   # full games in a headless browser (first: npx playwright install chromium)
-```
+Before the first browser test, run `npx playwright install chromium`. See [tests/README.md](tests/README.md) for how the
+tests work.
 
-## Layout
+### Where things are
 
-```
-src/
-  index.html          page shell
-  ts/
-    rules.ts          pure game rules: no DOM, fully unit-tested
-    game.ts           game flow: turns, counting, hints, results
-    view.ts           markup for the board, counting screen and dialogs
-    tutorial.ts       "How to play" lesson
-    art.ts            SVG coins, die faces, Piggy
-    audio.ts          sound effects and read-aloud
-    fx.ts             animations (all off under prefers-reduced-motion)
-    modal.ts          dialogs with focus trapping
-    store.ts          localStorage preferences
-    dom.ts            element lookup and HTML escaping
-    main.ts           entry point and event wiring
-  styles/             SCSS partials, compiled to dist/styles.css (_fit.scss: the no-scroll tablet and desktop layout)
-scripts/              build helpers and a zero-dependency static server
-tests/                unit and end-to-end tests
-.github/              CI, deployment, Dependabot and branch rules
-```
+| Path                 | What it holds                                   |
+| -------------------- | ----------------------------------------------- |
+| `src/index.html`     | The page                                        |
+| `src/ts/rules.ts`    | Game rules, with no page code                   |
+| `src/ts/game.ts`     | Game flow: turns, counting, hints and results   |
+| `src/ts/view.ts`     | HTML for the board, counting screen and dialogs |
+| `src/ts/tutorial.ts` | The "How to play" lesson                        |
+| `src/ts/main.ts`     | Startup and event handling                      |
+| `src/styles/`        | SCSS, compiled to `dist/styles.css`             |
+| `scripts/`           | Build helpers and the local server              |
+| `tests/`             | Unit and browser tests                          |
 
-## Deploy
+### Deployment
 
-Every change to `main` is checked and then published to GitHub Pages by `.github/workflows/deploy.yml`.
-`main` is protected: changes arrive by pull request, CI and code scanning must be clean, and the owner has to approve. The rules are kept in
-`.github/rulesets/main.json`.
+Changes reach `main` through pull requests. Each push to `main` runs the checks and tests, then publishes the game to GitHub
+Pages. The branch rules are recorded in `.github/rulesets/main.json`.
 
-## Support
+## Contributing
+
+Bug reports, ideas and code are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md), and report security problems as described
+in [SECURITY.md](SECURITY.md).
 
 If your kids enjoy the game, you can [buy me a coffee](https://buymeacoffee.com/webdev_guy). Thank you!
 
-Contributions are welcome too: see [CONTRIBUTING.md](CONTRIBUTING.md).
-
 ## License
 
-[MIT](LICENSE). The Fredoka font is licensed separately under the SIL Open Font License 1.1.
+[MIT](LICENSE). The Fredoka font has its own license, the SIL Open Font License 1.1.
