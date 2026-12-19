@@ -1,0 +1,50 @@
+// Design tokens. Theme colours are CSS custom properties so light/dark can switch at runtime;
+// sizes and breakpoints are Sass values.
+$bp-phone: 420px;
+// Below this width the game is one scrolling column (phones).
+$bp-stack: 699px;
+// Tablets and computers at least this big get a layout that fits the screen without scrolling.
+$fit-min-w: 700px;
+$fit-min-h: 560px;
+$radius-card: 26px;
+$radius-tile: 18px;
+$line-width: 3px;
+$tap-min: 44px;
+$die-size: 112px;
+$ink-fixed: #1d2a33;
+$font: 'Fredoka Variable', Fredoka, 'Comic Sans MS', 'Trebuchet MS', system-ui, sans-serif;
+
+@mixin chunky($radius: $radius-tile, $drop: 4px) {
+  border: $line-width solid var(--line);
+  border-radius: $radius;
+  box-shadow: 0 $drop 0 var(--line);
+}
+
+@mixin pressable($drop: 4px) {
+  transition: transform 0.08s;
+  &:active:not(:disabled) {
+    transform: translateY($drop - 1px);
+    box-shadow: 0 1px 0 var(--line);
+  }
+}
+
+@mixin stacked {
+  @media (max-width: $bp-stack) {
+    @content;
+  }
+}
+@mixin fit {
+  @media (min-width: $fit-min-w) and (min-height: $fit-min-h) {
+    @content;
+  }
+}
+@mixin fit-portrait {
+  @media (min-width: $fit-min-w) and (min-height: $fit-min-h) and (orientation: portrait) {
+    @content;
+  }
+}
+@mixin phone {
+  @media (max-width: $bp-phone) {
+    @content;
+  }
+}

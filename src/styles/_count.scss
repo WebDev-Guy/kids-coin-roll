@@ -1,0 +1,126 @@
+@use 'tokens' as *;
+
+.count {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+  @include stacked {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.count__groups,
+.count__side {
+  display: grid;
+  gap: 12px;
+}
+.count__row {
+  border: $line-width solid var(--line);
+  border-radius: $radius-tile;
+  padding: 10px 12px;
+  background: var(--card);
+}
+.count__label {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-weight: 600;
+  font-size: 18px;
+  margin-bottom: 6px;
+}
+.count__sub {
+  color: var(--coral-ink);
+}
+.count__coins {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  &--center {
+    justify-content: center;
+  }
+}
+.count__coin {
+  position: relative;
+  background: none;
+  border: 0;
+  padding: 3px;
+  width: var(--count-coin, 66px);
+  height: var(--count-coin, 66px);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  &.is-done {
+    background: var(--lit);
+    .coin {
+      opacity: 0.75;
+    }
+  }
+  &:disabled {
+    cursor: default;
+  }
+}
+.badge {
+  position: absolute;
+  top: -4px;
+  right: -6px;
+  background: var(--coral-strong);
+  color: #fff;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  padding: 0 7px;
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1.4;
+  animation: pop 0.3s;
+}
+.count__run {
+  font-size: 20px;
+  font-weight: 600;
+  text-align: center;
+  b {
+    display: block;
+    font-size: 52px;
+    line-height: 1;
+    color: var(--coral-ink);
+  }
+}
+.answer {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border: $line-width solid var(--line);
+  border-radius: $radius-tile;
+  background: var(--soft);
+  p {
+    margin: 0;
+    font-weight: 600;
+    text-align: center;
+  }
+}
+.answer__display {
+  font-size: 44px;
+  font-weight: 700;
+  text-align: center;
+  background: var(--card);
+  border: $line-width solid var(--line);
+  border-radius: 14px;
+  padding: 2px;
+}
+.keypad {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  button {
+    @include chunky(14px, 3px);
+    @include pressable(3px);
+    min-height: 52px;
+    font-size: 24px;
+    font-weight: 700;
+    background: var(--card);
+  }
+}
+.keypad__ok {
+  background: #17717b !important;
+  color: #fff;
+}

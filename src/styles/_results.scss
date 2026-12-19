@@ -1,0 +1,44 @@
+@use 'tokens' as *;
+
+.results {
+  display: grid;
+  gap: 12px;
+  margin: 6px 0 16px;
+}
+.results__row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 14px;
+  border: $line-width solid var(--line);
+  border-radius: $radius-tile;
+  background: var(--soft);
+  small {
+    display: block;
+    font-size: 15px;
+  }
+  &.is-winner {
+    background: var(--lit);
+  }
+}
+.results__name {
+  font-size: 22px;
+  font-weight: 600;
+}
+.results__total {
+  margin-left: auto;
+  flex: none;
+  min-width: max-content;
+  font-size: clamp(28px, 8vw, 40px);
+  font-weight: 700;
+  color: var(--coral-ink);
+}
+.results__buttons {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.crown {
+  width: 40px;
+  flex: none;
+}

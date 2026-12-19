@@ -1,0 +1,144 @@
+@use 'tokens' as *;
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  overflow: auto;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgb(10 25 30 / 0.55);
+  &[hidden] {
+    display: none;
+  }
+}
+.dialog {
+  position: relative;
+  width: 100%;
+  max-width: 640px;
+  background: var(--card);
+  border: 4px solid var(--line);
+  border-radius: 28px;
+  box-shadow: 0 8px 0 var(--line);
+  padding: clamp(18px, 3vw, 28px);
+  animation: pop 0.3s;
+  &:focus {
+    outline: none;
+  }
+  h2 {
+    font-size: clamp(30px, 4vw, 40px);
+    margin-bottom: 14px;
+    padding-right: 48px;
+  }
+}
+.dialog__close {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  width: $tap-min;
+  height: $tap-min;
+  border-radius: 50%;
+  border: $line-width solid var(--line);
+  background: var(--soft);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.coinsets {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.coinset {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border: $line-width solid var(--line);
+  border-radius: $radius-tile;
+  background: var(--card);
+  padding: 10px 6px;
+  min-height: 64px;
+  font-weight: 600;
+  span {
+    flex-basis: 100%;
+    text-align: center;
+  }
+  &.is-on {
+    background: var(--lit);
+    outline: $line-width solid var(--coral);
+  }
+}
+.modes {
+  display: grid;
+  gap: 12px;
+}
+.mode {
+  @include chunky(20px);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  text-align: left;
+  background: var(--soft);
+  padding: 12px 16px;
+  min-height: 76px;
+  b {
+    display: block;
+    font-size: 22px;
+  }
+  span span {
+    font-size: 16px;
+  }
+  &:hover {
+    background: var(--lit);
+  }
+}
+.mode__icon {
+  width: 56px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  .pig {
+    width: 56px;
+  }
+}
+.note {
+  font-size: 15px;
+  margin: 12px 0 0;
+  text-align: center;
+}
+
+// Short screens (laptops): a tighter dialog, so "Who's playing?" fits without scrolling.
+@media (max-height: 700px) {
+  .dialog {
+    padding: 14px 20px;
+    h2 {
+      font-size: 28px;
+      margin-bottom: 10px;
+    }
+  }
+  .coinsets {
+    margin-bottom: 8px;
+  }
+  .coinset {
+    min-height: 52px;
+    padding: 6px;
+  }
+  .modes {
+    gap: 8px;
+  }
+  .mode {
+    min-height: 60px;
+    padding: 8px 14px;
+  }
+  .note {
+    margin-top: 8px;
+  }
+  .btn--wide {
+    margin-top: 10px;
+  }
+}

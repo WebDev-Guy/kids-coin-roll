@@ -1,0 +1,168 @@
+@use 'tokens' as *;
+
+.tut__dots {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  margin: 0 50px 12px;
+  i {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 2px solid var(--line);
+    &.is-on {
+      background: var(--coral);
+    }
+  }
+}
+.tut__body {
+  min-height: 230px;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  gap: 10px;
+  padding: 8px 0;
+}
+.tut__hero {
+  width: 170px;
+  &--small {
+    width: 150px;
+  }
+}
+.tut__coins {
+  display: flex;
+  gap: 14px;
+  justify-content: center;
+  align-items: flex-end;
+  flex-wrap: wrap;
+}
+.tut__crown .crown {
+  width: 80px;
+}
+.tut__coin {
+  @include chunky(22px);
+  background: var(--soft);
+  padding: 12px;
+  min-width: 110px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  font-size: 19px;
+  &--small {
+    min-width: 90px;
+  }
+  &.is-right {
+    background: var(--lit);
+  }
+  &.is-wrong {
+    background: var(--wrong);
+  }
+  @include phone {
+    min-width: 0;
+    padding: 8px;
+    font-size: 16px;
+    .coin {
+      width: 60px !important;
+    }
+  }
+}
+@include phone {
+  .talk--small .pig {
+    width: 48px;
+  }
+  .talk--small .bubble {
+    font-size: 17px;
+    padding-right: 44px;
+  }
+  .tut__body {
+    min-height: 0;
+  }
+  .tut__hero {
+    width: 120px;
+  }
+  .tut__die .dface {
+    width: 96px;
+    height: 96px;
+  }
+}
+.tut__fact {
+  font-size: 20px;
+  font-weight: 500;
+  margin: 0;
+  min-height: 56px;
+  max-width: 460px;
+}
+.tut__big {
+  font-size: 22px;
+  font-weight: 600;
+  margin: 0 0 8px;
+}
+.tut__die {
+  border: 0;
+  background: none;
+  padding: 0;
+  .dface {
+    width: 120px;
+    height: 120px;
+    border-width: 4px;
+    border-radius: 24px;
+    padding: 14px;
+    box-shadow: 0 6px 0 $ink-fixed;
+  }
+  &.is-spinning .dface {
+    animation: tumble 0.9s;
+  }
+  &.is-counting i {
+    animation: pip 0.4s backwards;
+  }
+}
+.tut__chart {
+  width: min(100%, 320px);
+}
+.tut__board {
+  width: min(100%, 420px);
+}
+.tut__nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 10px;
+  // Next stays reachable on short phone screens.
+  position: sticky;
+  bottom: -1px;
+  padding: 10px 0 2px;
+  background: var(--card);
+  .btn {
+    min-width: 120px;
+    justify-content: center;
+    font-size: 20px;
+  }
+}
+
+@keyframes tumble {
+  0% {
+    transform: rotate(0) translateY(0);
+  }
+  30% {
+    transform: rotate(200deg) translateY(-40px);
+  }
+  60% {
+    transform: rotate(330deg) translateY(0);
+  }
+  80% {
+    transform: rotate(370deg) translateY(-10px);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+@keyframes pip {
+  0% {
+    transform: scale(0);
+  }
+  70% {
+    transform: scale(1.4);
+  }
+}

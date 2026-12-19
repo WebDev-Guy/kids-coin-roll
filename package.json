@@ -1,0 +1,45 @@
+{
+  "name": "coin-roll",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Roll and count coins: a money game for kids ages 5-7",
+  "license": "MIT",
+  "homepage": "https://webdev-guy.github.io/kids-coin-roll/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/WebDev-Guy/kids-coin-roll.git"
+  },
+  "bugs": "https://github.com/WebDev-Guy/kids-coin-roll/issues",
+  "funding": "https://buymeacoffee.com/webdev_guy",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "build": "npm run build:ts && npm run build:css && npm run build:static",
+    "build:ts": "tsc -p tsconfig.json",
+    "build:css": "sass src/styles/main.scss dist/styles.css --no-source-map --style=expanded",
+    "build:static": "node scripts/copy-static.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "npm run format:check && npm run lint && npm run typecheck",
+    "watch": "node scripts/watch.mjs",
+    "serve": "node scripts/serve.mjs",
+    "test": "npm run build && npm run test:unit && npm run test:e2e",
+    "test:unit": "node --test \"tests/unit/*.test.mjs\"",
+    "test:e2e": "node --test --test-concurrency=4 \"tests/e2e/*.test.mjs\""
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@fontsource-variable/fredoka": "^5.3.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0",
+    "playwright": "^1.66.1",
+    "prettier": "^3.10.3",
+    "sass": "^1.109.0",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.76.0"
+  }
+}

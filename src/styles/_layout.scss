@@ -1,0 +1,177 @@
+@use 'tokens' as *;
+
+.top {
+  display: flex;
+  align-items: center;
+  gap: 10px 16px;
+  flex-wrap: wrap;
+  padding: 14px max(16px, 3vw);
+  max-width: 1240px;
+  margin: auto;
+}
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1 1 260px;
+  h1 {
+    font-size: clamp(30px, 4.6vw, 46px);
+    font-weight: 700;
+  }
+}
+.toolbar {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.game {
+  display: grid;
+  grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  gap: 18px;
+  padding: 0 max(16px, 3vw) 36px;
+  max-width: 1240px;
+  margin: auto;
+}
+.side {
+  grid-row: 1 / 3;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.panel {
+  @include chunky($radius-card, 6px);
+  background: var(--card);
+  padding: 16px;
+  > h2 {
+    font-size: 19px;
+    margin-bottom: 10px;
+  }
+}
+
+.stage {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.stage__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+  h2 {
+    font-size: clamp(26px, 3.4vw, 36px);
+  }
+}
+.stage__left {
+  font-weight: 600;
+  font-size: 18px;
+  b {
+    color: var(--coral-ink);
+    font-size: 24px;
+  }
+}
+.players {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.chip {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  border: $line-width solid var(--line);
+  border-radius: 999px;
+  padding: 4px 14px 4px 6px;
+  background: var(--soft);
+  font-size: 16px;
+  &::before {
+    content: '';
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--c);
+    border: 2px solid var(--line);
+  }
+  &--p0 {
+    --c: var(--coral);
+  }
+  &--p1 {
+    --c: #2bb3c0;
+  }
+  &.is-on {
+    background: var(--lit);
+    outline: $line-width solid var(--line);
+  }
+}
+
+// Small print for adults, kept quiet so children aren't drawn to links that leave the game.
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 16px;
+  padding: 0 16px 10px;
+  font-size: 14px;
+  a {
+    color: inherit;
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+  }
+}
+
+// While counting, the die, coin bank and chart step aside.
+body[data-phase='count'] {
+  .die-panel,
+  .tray-panel,
+  .chart-panel {
+    display: none;
+  }
+  .game {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@include stacked {
+  .game {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .side {
+    display: contents;
+  }
+  // Piggy's instructions stay pinned at the top while the long column scrolls.
+  .game > .talk {
+    order: 1;
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    margin: 0 calc(-1 * max(16px, 3vw));
+    padding: 8px max(16px, 3vw);
+    background: var(--bg);
+  }
+  .die-panel {
+    order: 2;
+    flex-direction: row;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .chart-panel {
+    order: 3;
+  }
+  // Scrolled-to panels stop below the pinned speech bubble.
+  .panel {
+    scroll-margin-top: 140px;
+  }
+  .tray-panel {
+    order: 4;
+  }
+  .stage {
+    order: 5;
+  }
+}

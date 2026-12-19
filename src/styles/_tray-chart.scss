@@ -1,0 +1,127 @@
+@use 'tokens' as *;
+
+// Coin bank: two columns in the narrow side panel when there are four coins, one row on phones.
+.tray {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  &--four {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  @include stacked {
+    &,
+    &--four {
+      grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr));
+      gap: 6px;
+    }
+  }
+}
+.tray__coin {
+  @include chunky;
+  background: var(--soft);
+  padding: 8px 4px;
+  min-height: 110px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  span {
+    font-weight: 600;
+  }
+  .tray__img {
+    width: var(--tray-coin, 64px);
+    display: grid;
+    place-items: center;
+  }
+  small {
+    font-size: 15px;
+  }
+  &:disabled {
+    opacity: 0.55;
+    box-shadow: none;
+  }
+  &:not(:disabled):hover {
+    transform: translateY(-3px);
+  }
+  &.is-picked {
+    opacity: 1;
+    background: var(--lit);
+    outline: 4px solid var(--coral);
+  }
+  &.is-glowing {
+    opacity: 1;
+    animation: glow 1s infinite;
+  }
+  @include phone {
+    min-height: 96px;
+  }
+}
+
+.chart {
+  display: grid;
+  gap: 6px;
+}
+.chart__row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 5px 8px;
+  border-radius: 14px;
+  font-weight: 600;
+  font-size: 19px;
+  // Coins keep their true sizes relative to each other inside a box of --chart-coin.
+  .chart__coin {
+    margin-left: auto;
+    width: var(--chart-coin, 38px);
+    display: grid;
+    place-items: center;
+  }
+  &.is-lit {
+    background: var(--lit);
+    outline: $line-width solid var(--coral);
+    animation: pop 0.4s;
+  }
+}
+// A 3 x 2 grid of small tiles, for phones and for screens the game has to fit.
+// Include it on the .chart element itself.
+@mixin compact-chart {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  .chart__row {
+    flex-direction: column;
+    gap: 2px;
+    font-size: var(--chart-font, 16px);
+    padding: 6px 2px;
+    .chart__coin {
+      margin: 0;
+    }
+  }
+  .dface {
+    width: var(--chart-die, 34px);
+    height: var(--chart-die, 34px);
+  }
+}
+@include stacked {
+  .chart-panel .chart {
+    @include compact-chart;
+  }
+}
+@include fit {
+  .chart-panel .chart {
+    @include compact-chart;
+  }
+}
+// The lesson's chart, on screens too short for six rows.
+@media (max-height: 820px) {
+  .tut__chart.chart {
+    width: min(100%, 360px);
+    @include compact-chart;
+  }
+}
+
+@keyframes glow {
+  50% {
+    box-shadow: 0 0 0 8px var(--coral);
+    transform: scale(1.05);
+  }
+}

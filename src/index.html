@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Roll and count coins</title>
+    <meta
+      name="claude:search"
+      content="A dice-and-coins money game for young kids: roll a die, use the chart to pick a penny, nickel, dime or quarter, place it in one of 12 circles, then count up the total. Includes an interactive how-to-play lesson with a piggy-bank guide, hints, read-aloud, and play solo, against the computer, or with two players. Bright yellow toy-like board with chunky outlines and an animated 3D die."
+    />
+    <meta name="description" content="A dice-and-coins counting game for kids ages 5 to 7." />
+    <!-- Everything is served from this site: no trackers, CDNs or third-party scripts. Inline styles size the coins. -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css" />
+    <script type="module" src="js/main.js"></script>
+  </head>
+  <body data-phase="play">
+    <!-- Coin metal gradients, shared by every coin drawing on the page. -->
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true" focusable="false">
+      <defs>
+        <radialGradient id="gp" cx="35%" cy="30%" r="80%">
+          <stop offset="0" stop-color="#f7c494" />
+          <stop offset="1" stop-color="#ae5523" />
+        </radialGradient>
+        <radialGradient id="gn" cx="35%" cy="30%" r="80%">
+          <stop offset="0" stop-color="#f4f6f8" />
+          <stop offset="1" stop-color="#959fa8" />
+        </radialGradient>
+        <radialGradient id="gd" cx="35%" cy="30%" r="80%">
+          <stop offset="0" stop-color="#fbfcfd" />
+          <stop offset="1" stop-color="#a6b0b9" />
+        </radialGradient>
+      </defs>
+    </svg>
+
+    <header class="top">
+      <div class="logo">
+        <span id="logo-coin" aria-hidden="true"></span>
+        <h1>Roll and count coins</h1>
+      </div>
+      <nav class="toolbar" aria-label="Game controls">
+        <button class="btn" id="how" data-act="how">How to play</button>
+        <button class="btn" id="hint" data-act="hint">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.4"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <path
+              d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"
+            /></svg
+          >Hint
+        </button>
+        <button class="btn" id="sound" data-act="sound" aria-pressed="true">Sound on</button>
+        <button class="btn" id="new" data-act="new">New game</button>
+      </nav>
+    </header>
+
+    <main class="game">
+      <div class="talk" id="talk">
+        <span id="pig-box"></span>
+        <div class="bubble">
+          <span id="msg" aria-live="polite">Hi! Pick who is playing to start.</span>
+          <button class="bubble__again" id="say-again" data-act="again" aria-label="Say it again"></button>
+        </div>
+      </div>
+
+      <aside class="side">
+        <section class="panel die-panel" aria-label="Die">
+          <button class="scene" id="scene" data-act="roll" aria-label="Roll the die">
+            <div class="cube" id="cube"></div>
+          </button>
+          <div class="rolled" id="rolled" aria-live="polite"></div>
+          <button class="btn btn--go" id="roll" data-act="roll">Roll!</button>
+        </section>
+        <section class="panel tray-panel" aria-labelledby="tray-title">
+          <h2 id="tray-title">Coin bank</h2>
+          <div class="tray" id="tray"></div>
+        </section>
+        <section class="panel chart-panel" aria-labelledby="chart-title">
+          <h2 id="chart-title">Coin chart</h2>
+          <div class="chart" id="chart" role="list"></div>
+        </section>
+      </aside>
+
+      <section class="panel stage" id="stage" aria-label="Board"></section>
+    </main>
+
+    <footer class="footer">
+      <span>For grown-ups:</span>
+      <a href="https://buymeacoffee.com/webdev_guy" target="_blank" rel="noopener noreferrer"
+        >☕ Buy me a coffee<span class="sr-only"> (opens in a new tab)</span></a
+      >
+      <a href="https://github.com/WebDev-Guy/kids-coin-roll" target="_blank" rel="noopener noreferrer"
+        >Source code<span class="sr-only"> (opens in a new tab)</span></a
+      >
+    </footer>
+
+    <div class="overlay" id="overlay" hidden>
+      <div class="dialog" id="dialog" role="dialog" aria-modal="true" tabindex="-1"></div>
+    </div>
+
+    <div id="announce" class="sr-only" aria-live="polite"></div>
+    <noscript><p style="padding: 16px">This game needs JavaScript turned on.</p></noscript>
+  </body>
+</html>

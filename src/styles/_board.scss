@@ -1,0 +1,45 @@
+@use 'tokens' as *;
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(10px, 2.4vw, 24px);
+  padding: clamp(12px, 2.4vw, 24px);
+  border: 4px solid var(--line);
+  border-radius: 22px;
+  background: linear-gradient(var(--card), var(--soft));
+  @include stacked {
+    gap: 10px;
+  }
+}
+.spot {
+  aspect-ratio: 1;
+  width: 100%;
+  max-width: 130px;
+  justify-self: center;
+  border-radius: 50%;
+  border: 4px solid var(--line);
+  background: var(--card);
+  display: grid;
+  place-items: center;
+  padding: 5%;
+  &:disabled {
+    opacity: 1;
+  }
+  .is-placing &:not(.is-full) {
+    border-style: dashed;
+    animation: ring 1.2s infinite;
+    &:hover {
+      background: var(--lit);
+    }
+  }
+}
+
+@keyframes ring {
+  0% {
+    box-shadow: 0 0 0 0 var(--coral);
+  }
+  100% {
+    box-shadow: 0 0 0 12px transparent;
+  }
+}
