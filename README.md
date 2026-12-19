@@ -75,7 +75,7 @@ tests/                unit and end-to-end tests
 ## Deploy
 
 Every change to `main` is checked and then published to GitHub Pages by `.github/workflows/deploy.yml`.
-`main` is protected: changes arrive by pull request, CI must pass, and the owner has to approve. The rules are kept in
+`main` is protected: changes arrive by pull request, CI and code scanning must be clean, and the owner has to approve. The rules are kept in
 `.github/rulesets/main.json`.
 
 ## Support
